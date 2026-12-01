@@ -1,0 +1,154 @@
+# Compliance rules, per publication type.
+#
+# Rules under "*" apply to every publication type. Rules under a specific type
+# (value of the publications.publication_type column, e.g. "article") are added
+# to those, and replace a "*" rule for the same field. Set a field to ~ (null)
+# under a type to switch a "*" rule off for that type.
+#
+# Field names:
+#   <column>             a column of the publications table (e.g. title, isbn)
+#   authors / files      the number of linked authors / files
+#   authors.<column>     checked for every linked author (e.g. authors.orcid); not checked when there are none
+#   files.<column>       checked for every linked file (e.g. files.access_rights); not checked when there are none
+#
+# Arguments per field:
+#   level:       required | recommended | optional  -> severity error | warning | info on a violation
+#   not_empty:   true = the field must have a value
+#   pattern:     regular expression (or the name of one under "patterns") every value must match
+#   enum:        list of allowed values (or the name of a list under "enums")
+#   min_occurs:  minimum number of values
+#   max_occurs:  maximum number of values (repeating values are split on the separator)
+#   ignore_case: true = pattern and enum are case insensitive
+#   split:       false = do not split the value on the separator (default true)
+
+type_field: publication_type
+separator: "; "
+
+severity:
+  required: error
+  recommended: warning
+  optional: info
+
+patterns:
+  isbn: '^(?:ISBN(?:-1[03])?:?\s*)?(?:97[89][-\s]?)?\d{1,5}[-\s]?\d+[-\s]?\d+[-\s]?[\dX]$'
+  issn: '^\d{4}-?\d{3}[\dXx]$'
+  doi: '^(?:https?://(?:dx\.)?doi\.org/|doi:)?10\.\d{4,9}/\S+$'
+  orcid: '^(?:https?://orcid\.org/)?\d{4}-\d{4}-\d{4}-\d{3}[\dX]$'
+  dai: '^(?:info:eu-repo/dai/nl/)?\d{8,9}[\dXx]$'
+  isni: '^\d{15}[\dX]$|^\d{4} \d{4} \d{4} \d{3}[\dX]$'
+  w3cdtf: '^\d{4}(?:-\d{2}(?:-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?)?)?$'
+  language: '^[a-z]{2,3}(?:-[A-Za-z]{2,8})?$'
+  urn_nbn: '^urn:nbn:nl:ui:\d{2}-\S+$'
+  url: '^https?://\S+$'
+  page: '^[0-9A-Za-z]+$'
+  year_number: '^\d+$'
+
+enums:
+  publication_types:
+    - annotation
+    - article
+    - bachelorThesis
+    - book
+    - bookPart
+    - conferenceObject
+    - contributionToPeriodical
+    - doctoralThesis
+    - lecture
+    - masterThesis
+    - other
+    - patent
+    - preprint
+    - report
+    - review
+    - workingPaper
+    - dataset
+  access_rights:
+    - http://purl.org/eprint/accessRights/OpenAccess
+    - http://purl.org/eprint/accessRights/RestrictedAccess
+    - http://purl.org/eprint/accessRights/ClosedAccess
+    - info:eu-repo/semantics/openAccess
+    - info:eu-repo/semantics/restrictedAccess
+    - info:eu-repo/semantics/closedAccess
+    - info:eu-repo/semantics/embargoedAccess
+  author_roles: [aut, ths, dgs, edt, ctb, cre, cmp, trl, ill, pbl, fnd, his, rev, sad, prf, opn, own]
+  mime_types:
+    - application/pdf
+    - application/msword
+    - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+    - application/zip
+    - text/html
+    - text/plain
+    - image/jpeg
+    - image/png
+    - video/mp4
+    - audio/mpeg
+
+rules:
+  "*":
+    title:            {level: required,    not_empty: true, max_occurs: 1, split: false}
+    publication_type: {level: required,    not_empty: true, enum: publication_types, max_occurs: 1}
+    date_issued:      {level: required,    not_empty: true, pattern: w3cdtf, max_occurs: 1}
+    language:         {level: recommended, not_empty: true, pattern: language}
+    abstract:         {level: recommended, not_empty: true, split: false}
+    urn_nbn:          {level: recommended, not_empty: true, pattern: urn_nbn, max_occurs: 1, ignore_case: true}
+    doi:              {level: optional,    pattern: doi, max_occurs: 1, ignore_case: true}
+    access_rights:    {level: required,    not_empty: true, enum: access_rights}
+    subjects:         {level: optional,    not_empty: true}
+    authors:          {level: required,    min_occurs: 1}
+    authors.family_name: {level: required, not_empty: true, max_occurs: 1}
+    authors.role:     {level: recommended, not_empty: true, enum: author_roles, max_occurs: 1}
+    authors.dai:      {level: optional,    pattern: dai}
+    authors.orcid:    {level: recommended, pattern: orcid}
+    files:            {level: recommended, min_occurs: 1}
+    files.url:        {level: required,    not_empty: true, pattern: url, max_occurs: 1}
+    files.access_rights: {level: required, not_empty: true, enum: access_rights, max_occurs: 1}
+    files.mime_type:  {level: recommended, not_empty: true, enum: mime_types}
+    files.embargo_date: {level: optional,  pattern: w3cdtf, max_occurs: 1}
+
+  article:
+    host_title:  {level: required,    not_empty: true, max_occurs: 1, split: false}
+    host_issn:   {level: recommended, not_empty: true, pattern: issn, max_occurs: 2}
+    host_volume: {level: recommended, not_empty: true, max_occurs: 1}
+    host_issue:  {level: optional,    max_occurs: 1}
+    start_page:  {level: recommended, not_empty: true, pattern: page, max_occurs: 1}
+    end_page:    {level: optional,    pattern: page, max_occurs: 1}
+    doi:         {level: recommended, not_empty: true, pattern: doi, max_occurs: 1, ignore_case: true}
+
+  contributionToPeriodical:
+    host_title:  {level: required,    not_empty: true, max_occurs: 1, split: false}
+    host_issn:   {level: optional,    pattern: issn, max_occurs: 2}
+
+  book:
+    isbn:        {level: required,    not_empty: true, pattern: isbn}
+    publisher:   {level: required,    not_empty: true}
+    place:       {level: optional}
+
+  bookPart:
+    host_title:  {level: required,    not_empty: true, max_occurs: 1, split: false}
+    host_isbn:   {level: recommended, not_empty: true, pattern: isbn}
+    start_page:  {level: recommended, not_empty: true, pattern: page, max_occurs: 1}
+
+  conferenceObject:
+    host_title:  {level: recommended, not_empty: true, max_occurs: 1, split: false}
+    conference:  {level: optional,    not_empty: true}
+
+  doctoralThesis:
+    isbn:        {level: recommended, not_empty: true, pattern: isbn}
+    publisher:   {level: recommended, not_empty: true}
+    authors:     {level: required,    min_occurs: 2}   # author + promotor (role ths)
+
+  masterThesis:
+    files:       {level: required,    min_occurs: 1}
+
+  bachelorThesis:
+    files:       {level: required,    min_occurs: 1}
+
+  report:
+    publisher:   {level: recommended, not_empty: true}
+
+  dataset:
+    doi:         {level: required,    not_empty: true, pattern: doi, max_occurs: 1, ignore_case: true}
+    files:       ~
+    files.url:   ~
+    files.access_rights: ~
+    files.mime_type: ~

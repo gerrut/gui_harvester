@@ -1,0 +1,193 @@
+# Mapping from NL-DIDL (MPEG-21 DIDL container with MODS descriptive metadata,
+# as agreed in the Edustandaard / SURF "DIDL-MODS" specifications for Dutch
+# repositories) to the database.
+#
+# Structure of an nl_didl record:
+#   oai:metadata/didl:DIDL/didl:Item                      top level item (urn:nbn, dcterms:modified)
+#     didl:Item  rdf:type = info:eu-repo/semantics/descriptiveMetadata  -> mods:mods
+#     didl:Item  rdf:type = info:eu-repo/semantics/objectFile           -> full text files
+#     didl:Item  rdf:type = info:eu-repo/semantics/humanStartPage       -> landing page
+#
+# ---------------------------------------------------------------------------
+# How a field is defined
+#   column_name: "xpath"                      short form
+#   column_name:
+#     xpath: "xpath" | [xpath, fallback, ...] first xpath that yields values wins
+#     context: mods                           named context (see contexts) - default: default_context
+#     mode: join | first                      join repeating values with the separator (default) or keep first
+#     transform: [strip_prefix: "...", lower, upper, basename, {map: {a: b}},
+#                 {regex: "(group)"}, {replace: [pattern, replacement]}, {truncate: 10}]
+#     value: "constant"                       constant value instead of an xpath
+#     compose: {fields: [a, b], sep: ", "}    build from other fields of the same entity
+#
+# Column names become (TEXT) columns in the database; new columns are added automatically.
+# Entities (authors, files) are stored in their own table, linked through a cross table.
+#   items:       xpath (relative to the entity context) selecting one node per author / file
+#   vars:        xpath variables evaluated on the item, usable as $name in field xpaths
+#   key:         fields used to build the unique key of the author / file
+#   key_mode:    first = the first non-empty key field is the key (default)
+#                all   = all key fields together are the key (all must be identical to match)
+#   link_fields: fields stored on the cross table (per publication) instead of the entity table
+# ---------------------------------------------------------------------------
+
+name: nl_didl
+separator: "; "
+
+namespaces:
+  oai: http://www.openarchives.org/OAI/2.0/
+  didl: urn:mpeg:mpeg21:2002:02-DIDL-NS
+  dii: urn:mpeg:mpeg21:2002:01-DII-NS
+  dip: urn:mpeg:mpeg21:2005:01-DIP-NS
+  dcterms: http://purl.org/dc/terms/
+  dc: http://purl.org/dc/elements/1.1/
+  rdf: http://www.w3.org/1999/02/22-rdf-syntax-ns#
+  mods: http://www.loc.gov/mods/v3
+  dai: info:eu-repo/dai
+  xlink: http://www.w3.org/1999/xlink
+
+contexts:                 # evaluated relative to the oai:record element, first match is used
+  didl: "oai:metadata/didl:DIDL"
+  item: "oai:metadata/didl:DIDL/didl:Item"
+  mods: "oai:metadata//mods:mods"
+
+default_context: mods
+
+publication:
+  # --- DIDL level -----------------------------------------------------------
+  urn_nbn:
+    context: item
+    xpath: "didl:Descriptor/didl:Statement/dii:Identifier"
+    mode: first
+  didl_modified:
+    context: item
+    xpath: "didl:Descriptor/didl:Statement/dcterms:modified"
+    mode: first
+  human_start_page:
+    context: item
+    xpath: "didl:Item[didl:Descriptor/didl:Statement/rdf:type/@rdf:resource='info:eu-repo/semantics/humanStartPage']/didl:Component/didl:Resource/@ref"
+  access_rights:
+    context: item
+    xpath: "didl:Item[didl:Descriptor/didl:Statement/rdf:type/@rdf:resource='info:eu-repo/semantics/objectFile']/didl:Descriptor/didl:Statement/dcterms:accessRights"
+
+  # --- MODS -----------------------------------------------------------------
+  title: "mods:titleInfo[not(@type)]/mods:title"
+  subtitle: "mods:titleInfo[not(@type)]/mods:subTitle"
+  title_translated: "mods:titleInfo[@type='translated']/mods:title"
+  title_alternative: "mods:titleInfo[@type='alternative']/mods:title"
+  publication_type:
+    xpath: "mods:genre"
+    transform:
+      - strip_prefix: "info:eu-repo/semantics/"
+  type_of_resource: "mods:typeOfResource"
+  date_issued:
+    xpath: "mods:originInfo/mods:dateIssued"
+  date_other: "mods:originInfo/mods:dateOther"
+  publisher: "mods:originInfo/mods:publisher"
+  place: "mods:originInfo/mods:place/mods:placeTerm"
+  edition: "mods:originInfo/mods:edition"
+  language: "mods:language/mods:languageTerm"
+  abstract: "mods:abstract"
+  subjects: "mods:subject/mods:topic"
+  classification: "mods:classification"
+  extent: "mods:physicalDescription/mods:extent"
+  note: "mods:note"
+  access_condition: "mods:accessCondition"
+  license:                    # licence URL at publication level
+    xpath: "mods:accessCondition[@type='use and reproduction']/@xlink:href"
+  license_label: "mods:accessCondition[@type='use and reproduction']"
+  access_rights_publication: "mods:accessCondition[@type='restriction on access']/@xlink:href"
+  corporate_names: "mods:name[@type='corporate']/mods:namePart"
+  conference: "mods:name[@type='conference']/mods:namePart"
+
+  # identifiers
+  doi:
+    xpath: "mods:identifier[@type='doi']"
+  isbn: "mods:identifier[@type='isbn']"
+  issn: "mods:identifier[@type='issn']"
+  uri: "mods:identifier[@type='uri']"
+  local_id: "mods:identifier[@type='local']"
+  handle: "mods:identifier[@type='hdl' or @type='handle']"
+
+  # host (journal / book / proceedings the publication is part of)
+  host_title: "mods:relatedItem[@type='host']/mods:titleInfo/mods:title"
+  host_issn: "mods:relatedItem[@type='host']/mods:identifier[@type='issn']"
+  host_isbn: "mods:relatedItem[@type='host']/mods:identifier[@type='isbn']"
+  host_publisher: "mods:relatedItem[@type='host']/mods:originInfo/mods:publisher"
+  host_volume: "mods:relatedItem[@type='host']/mods:part/mods:detail[@type='volume']/mods:number"
+  host_issue: "mods:relatedItem[@type='host']/mods:part/mods:detail[@type='issue']/mods:number"
+  start_page: "mods:relatedItem[@type='host']/mods:part/mods:extent[@unit='page']/mods:start"
+  end_page: "mods:relatedItem[@type='host']/mods:part/mods:extent[@unit='page']/mods:end"
+  series_title: "mods:relatedItem[@type='series']/mods:titleInfo/mods:title"
+
+authors:
+  context: mods
+  items: "mods:name[@type='personal']"
+  vars:
+    id: "string(@ID)"
+  key: [orcid, dai, isni, full_name]
+  key_mode: all          # an author is only reused when ORCID, DAI, ISNI and name are all identical
+  link_fields: [role, affiliation]
+  fields:
+    family_name:
+      xpath: "mods:namePart[@type='family']"
+      mode: first
+    given_name:
+      xpath: "mods:namePart[@type='given']"
+      mode: first
+    full_name:
+      compose: {fields: [family_name, given_name], sep: ", "}
+      xpath: ["mods:displayForm", "mods:namePart[not(@type)]"]
+      mode: first
+    dai:
+      xpath:
+        - "ancestor::mods:mods/mods:extension/dai:daiList/dai:identifier[@IDref=$id][@authority='info:eu-repo/dai/nl']"
+        - "mods:nameIdentifier[@type='dai']"
+      transform:
+        - strip_prefix: "info:eu-repo/dai/nl/"
+      mode: first
+    orcid:
+      xpath:
+        - "mods:nameIdentifier[@type='orcid']"
+        - "ancestor::mods:mods/mods:extension/dai:daiList/dai:identifier[@IDref=$id][@authority='orcid']"
+      transform:
+        - strip_prefix: ["https://orcid.org/", "http://orcid.org/"]
+      mode: first
+    isni:
+      xpath:
+        - "mods:nameIdentifier[@type='isni']"
+        - "ancestor::mods:mods/mods:extension/dai:daiList/dai:identifier[@IDref=$id][@authority='isni']"
+      mode: first
+    role:
+      xpath: ["mods:role/mods:roleTerm[@type='code']", "mods:role/mods:roleTerm"]
+    affiliation: "mods:affiliation"
+
+files:
+  context: item
+  items: "didl:Item[didl:Descriptor/didl:Statement/rdf:type/@rdf:resource='info:eu-repo/semantics/objectFile']"
+  key: [url]
+  link_fields: []
+  fields:
+    url:
+      xpath: "didl:Component/didl:Resource/@ref"
+      mode: first
+    file_name:
+      xpath: "didl:Component/didl:Resource/@ref"
+      transform: [basename]
+      mode: first
+    mime_type:
+      xpath: "didl:Component/didl:Resource/@mimeType"
+      mode: first
+    access_rights:
+      xpath: "didl:Descriptor/didl:Statement/dcterms:accessRights"
+    embargo_date:
+      xpath: "didl:Descriptor/didl:Statement/dcterms:available"
+      mode: first
+    doi:
+      xpath: "didl:Descriptor/didl:Statement/dii:Identifier[@type='doi']"
+      mode: first
+    license:
+      xpath: "didl:Descriptor/didl:Statement/dcterms:license"
+    version:
+      xpath: "didl:Descriptor/didl:Statement/rdf:type/@rdf:resource[contains(., 'Version')]"
+      transform:
+        - strip_prefix: "info:eu-repo/semantics/"

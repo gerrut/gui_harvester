@@ -1,0 +1,49 @@
+# Basic mapping for oai_dc (simple Dublin Core). See mapping_nl_didl.yaml for the syntax.
+name: oai_dc
+separator: "; "
+
+namespaces:
+  oai: http://www.openarchives.org/OAI/2.0/
+  oai_dc: http://www.openarchives.org/OAI/2.0/oai_dc/
+  dc: http://purl.org/dc/elements/1.1/
+
+contexts:
+  dc: "oai:metadata/oai_dc:dc"
+
+default_context: dc
+
+publication:
+  title: "dc:title"
+  publication_type:
+    xpath: "dc:type"
+    mode: first
+    transform:
+      - strip_prefix: "info:eu-repo/semantics/"
+  date_issued:
+    xpath: "dc:date"
+    mode: first
+  publisher: "dc:publisher"
+  language: "dc:language"
+  abstract: "dc:description"
+  subjects: "dc:subject"
+  access_rights: "dc:rights"
+  doi: "dc:identifier[starts-with(., '10.') or contains(., 'doi.org/')]"
+  isbn: "dc:identifier[starts-with(translate(., 'isbn', 'ISBN'), 'ISBN') or starts-with(., 'urn:isbn:')]"
+  uri: "dc:identifier[starts-with(., 'http')]"
+  urn_nbn: "dc:identifier[starts-with(., 'urn:nbn:')]"
+  host_title: "dc:source"
+
+authors:
+  context: dc
+  items: "dc:creator | dc:contributor"
+  key: [full_name]
+  link_fields: [role]
+  fields:
+    full_name:
+      xpath: "."
+      mode: first
+    role:
+      xpath: "local-name()"
+      transform:
+        - map: {creator: aut, contributor: ctb}
+      mode: first

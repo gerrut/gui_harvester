@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4e79a7"/>
+      <stop offset="1" stop-color="#2c4f78"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+  <!-- ear of grain -->
+  <g fill="#f2c14e">
+    <ellipse cx="128" cy="48" rx="11" ry="17"/>
+    <ellipse cx="108" cy="72" rx="11" ry="17" transform="rotate(-35 108 72)"/>
+    <ellipse cx="148" cy="72" rx="11" ry="17" transform="rotate(35 148 72)"/>
+    <ellipse cx="108" cy="100" rx="11" ry="17" transform="rotate(-35 108 100)"/>
+    <ellipse cx="148" cy="100" rx="11" ry="17" transform="rotate(35 148 100)"/>
+  </g>
+  <!-- stem turning into a download arrow -->
+  <path d="M128 64 V158" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+  <path d="M98 132 L128 164 L158 132" fill="none" stroke="#ffffff" stroke-width="14"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- tray / database -->
+  <path d="M64 168 V194 a18 18 0 0 0 18 18 H174 a18 18 0 0 0 18 -18 V168" fill="none" stroke="#ffffff"
+        stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,9 @@
+# Example endpoint list. Copy to config/endpoints.yaml, or add endpoints in the GUI
+# (endpoints.yaml is not in Git: base URLs can contain private access keys).
+endpoints:
+  - id: my_repository
+    name: My repository
+    url: https://repository.example.org/oai
+    metadataPrefix: nl_didl
+    set: publications:all
+    enabled: true

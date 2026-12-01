@@ -1,0 +1,33 @@
+# General settings for the OAI-PMH harvester.
+# Relative paths are resolved against the project root.
+
+data_dir: data            # one sub directory per endpoint is created here
+
+database:                 # PostgreSQL connection (env var HARVESTER_DSN overrides this block)
+  host: localhost
+  port: 5432
+  dbname: oai_harvest
+  user: postgres
+  password: ""
+
+harvest:
+  max_threads: 4          # endpoints harvested in parallel (one thread per endpoint)
+  rate_limit:             # per host: max_requests per window_seconds, spread evenly (3 / 15 s = one request every 5 s)
+    max_requests: 3
+    window_seconds: 15
+  max_retries: 5          # retries per request before the harvest is marked failed (resumable)
+  retry_backoff_seconds: 10
+  retry_backoff_max_seconds: 300
+  timeout_seconds: 120
+  user_agent: "OAI-PMH-Harvester/1.0"
+  keep_awake: true              # macOS: prevent sleep while harvesting (closing a laptop lid still sleeps)
+  process_during_harvest: true  # load every page into the database (+ compliance check) right after download
+
+processing:
+  separator: "; "         # used to concatenate repeating fields
+  mappings:               # metadataPrefix -> mapping file
+    nl_didl: config/mapping_nl_didl.yaml
+    oai_dc: config/mapping_oai_dc.yaml
+
+compliance:
+  rules_file: config/compliance.yaml

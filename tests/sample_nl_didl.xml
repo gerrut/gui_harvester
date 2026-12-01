@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">
+  <responseDate>2026-11-19T10:00:00Z</responseDate>
+  <request verb="ListRecords" metadataPrefix="nl_didl">https://repository.example.org/oai</request>
+  <ListRecords>
+    <record>
+      <header>
+        <identifier>oai:repository.example.org:1234</identifier>
+        <datestamp>2026-10-01T12:00:00Z</datestamp>
+        <setSpec>publications</setSpec>
+        <setSpec>articles</setSpec>
+      </header>
+      <metadata>
+        <didl:DIDL xmlns:didl="urn:mpeg:mpeg21:2002:02-DIDL-NS" xmlns:dii="urn:mpeg:mpeg21:2002:01-DII-NS"
+                   xmlns:dcterms="http://purl.org/dc/terms/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+          <didl:Item>
+            <didl:Descriptor><didl:Statement mimeType="application/xml"><dii:Identifier>urn:nbn:nl:ui:12-1234</dii:Identifier></didl:Statement></didl:Descriptor>
+            <didl:Descriptor><didl:Statement mimeType="application/xml"><dcterms:modified>2026-10-01T12:00:00Z</dcterms:modified></didl:Statement></didl:Descriptor>
+            <didl:Component><didl:Resource mimeType="application/xml" ref="https://repository.example.org/record/1234"/></didl:Component>
+            <didl:Item>
+              <didl:Descriptor><didl:Statement mimeType="application/xml"><rdf:type rdf:resource="info:eu-repo/semantics/descriptiveMetadata"/></didl:Statement></didl:Descriptor>
+              <didl:Component>
+                <didl:Resource mimeType="application/xml">
+                  <mods:mods xmlns:mods="http://www.loc.gov/mods/v3" xmlns:dai="info:eu-repo/dai" version="3.6">
+                    <mods:titleInfo xml:lang="en"><mods:title>Harvesting metadata at scale</mods:title><mods:subTitle>A case study</mods:subTitle></mods:titleInfo>
+                    <mods:titleInfo type="translated" xml:lang="nl"><mods:title>Metadata oogsten op schaal</mods:title></mods:titleInfo>
+                    <mods:name type="personal" ID="n1">
+                      <mods:namePart type="family">Jansen</mods:namePart>
+                      <mods:namePart type="given">J.</mods:namePart>
+                      <mods:affiliation>Example University</mods:affiliation>
+                      <mods:role><mods:roleTerm authority="marcrelator" type="code">aut</mods:roleTerm></mods:role>
+                    </mods:name>
+                    <mods:name type="personal" ID="n2">
+                      <mods:namePart type="family">de Vries</mods:namePart>
+                      <mods:namePart type="given">A.B.</mods:namePart>
+                      <mods:nameIdentifier type="orcid">https://orcid.org/0000-0002-1825-0097</mods:nameIdentifier>
+                      <mods:role><mods:roleTerm authority="marcrelator" type="code">aut</mods:roleTerm></mods:role>
+                    </mods:name>
+                    <mods:genre>info:eu-repo/semantics/article</mods:genre>
+                    <mods:originInfo><mods:dateIssued encoding="w3cdtf">2026-05</mods:dateIssued><mods:publisher>Example Press</mods:publisher></mods:originInfo>
+                    <mods:language><mods:languageTerm authority="rfc3066">en</mods:languageTerm></mods:language>
+                    <mods:abstract xml:lang="en">This article describes   harvesting.</mods:abstract>
+                    <mods:subject><mods:topic>OAI-PMH</mods:topic><mods:topic>metadata</mods:topic></mods:subject>
+                    <mods:identifier type="doi">10.1234/example.5678</mods:identifier>
+                    <mods:relatedItem type="host">
+                      <mods:titleInfo><mods:title>Journal of Repositories</mods:title></mods:titleInfo>
+                      <mods:identifier type="issn">1234-567X</mods:identifier>
+                      <mods:part>
+                        <mods:detail type="volume"><mods:number>12</mods:number></mods:detail>
+                        <mods:detail type="issue"><mods:number>3</mods:number></mods:detail>
+                        <mods:extent unit="page"><mods:start>45</mods:start><mods:end>67</mods:end></mods:extent>
+                      </mods:part>
+                    </mods:relatedItem>
+                    <mods:extension>
+                      <dai:daiList>
+                        <dai:identifier IDref="n1" authority="info:eu-repo/dai/nl">123456789</dai:identifier>
+                      </dai:daiList>
+                    </mods:extension>
+                  </mods:mods>
+                </didl:Resource>
+              </didl:Component>
+            </didl:Item>
+            <didl:Item>
+              <didl:Descriptor><didl:Statement mimeType="application/xml"><rdf:type rdf:resource="info:eu-repo/semantics/objectFile"/></didl:Statement></didl:Descriptor>
+              <didl:Descriptor><didl:Statement mimeType="application/xml"><dcterms:accessRights>http://purl.org/eprint/accessRights/OpenAccess</dcterms:accessRights></didl:Statement></didl:Descriptor>
+              <didl:Descriptor><didl:Statement mimeType="application/xml"><rdf:type rdf:resource="info:eu-repo/semantics/publishedVersion"/></didl:Statement></didl:Descriptor>
+              <didl:Component><didl:Resource mimeType="application/pdf" ref="https://repository.example.org/files/1234/article%20final.pdf"/></didl:Component>
+            </didl:Item>
+            <didl:Item>
+              <didl:Descriptor><didl:Statement mimeType="application/xml"><rdf:type rdf:resource="info:eu-repo/semantics/humanStartPage"/></didl:Statement></didl:Descriptor>
+              <didl:Component><didl:Resource mimeType="text/html" ref="https://repository.example.org/record/1234"/></didl:Component>
+            </didl:Item>
+          </didl:Item>
+        </didl:DIDL>
+      </metadata>
+    </record>
+    <record>
+      <header status="deleted">
+        <identifier>oai:repository.example.org:999</identifier>
+        <datestamp>2026-10-02T08:00:00Z</datestamp>
+      </header>
+    </record>
+    <resumptionToken completeListSize="2" cursor="0"></resumptionToken>
+  </ListRecords>
+</OAI-PMH>
