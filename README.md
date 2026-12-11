@@ -189,6 +189,25 @@ After changing the mapping, use *More ▾ → Reload all harvested files* (or
 * Each endpoint is locked while it is harvested or loaded, so two programs (two
   GUI windows, or GUI and command line) never work on the same endpoint at once.
 
+## Data contracts (ODCS)
+
+`contracts/` holds draft data contracts in the
+[Open Data Contract Standard v3.1.0](https://bitol-io.github.io/open-data-contract-standard/latest/),
+the format of the [DURF data mesh architecture](https://github.com/durf-project/durf-data-mesh-architecture):
+
+| Contract | What it describes |
+| --- | --- |
+| `harvester-database-v1` | The generic PostgreSQL database: every table and column, the quality rules (one SQL check per rule that must return 0, plus the exact rule in `customProperties.harvesterRule`), and per column its sources (`transformSourceObjects`) and the executable mapping per metadataPrefix (`customProperties.harvesterMappings`) |
+| `harvester-input-nl-didl-v1` | The NL-DIDL/MODS fields the harvester reads (XPath per field) |
+| `harvester-input-oai-dc-v1` | The same for simple Dublin Core |
+
+They are generated from `config/mapping_*.yaml` and `config/compliance.yaml`; run
+`.venv/bin/python tools/build_contracts.py` after changing those. ODCS has no
+executable mapping and no rules per publication type, so those are carried in
+`customProperties` (allowed by the standard; other tools ignore them). With
+`datacontract-cli` installed, `datacontract test contracts/harvester-database-v1.odcs.yaml`
+runs the SQL checks against the database.
+
 ## Command line
 
 ```bash
